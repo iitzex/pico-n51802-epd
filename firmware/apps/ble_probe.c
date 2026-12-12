@@ -126,11 +126,6 @@ static void ble_evt_dispatch(ble_evt_t * p_ble_evt)
     }
 }
 
-static void sys_evt_dispatch(uint32_t sys_evt)
-{
-    (void)sys_evt;
-}
-
 int main(void)
 {
     uint32_t err;
@@ -166,8 +161,6 @@ int main(void)
     APP_ERROR_CHECK(err);
 
     err = softdevice_ble_evt_handler_set(ble_evt_dispatch);
-    APP_ERROR_CHECK(err);
-    err = softdevice_sys_evt_handler_set(sys_evt_dispatch);
     APP_ERROR_CHECK(err);
 
     advertising_init();

@@ -101,11 +101,6 @@ static inline uint32_t epd_pin_level(uint32_t pin)
     return (NRF_GPIO->IN & EPD_B(pin)) ? 1UL : 0UL;
 }
 
-static inline uint32_t epd_busy_low(void)
-{
-    return epd_pin_level(EPD_PIN_BUSY) == 0UL;
-}
-
 /* Mode 0, MSB first: data changes while CLK is low, then CLK rises. This is
  * the stock firmware's bit loop, with no inter-edge delays. */
 static inline void epd_spi_byte(uint8_t b)
