@@ -2,7 +2,7 @@
   <rect width="100%" height="100%" fill="#ffffff"/>
 
   <text x="380" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#212529">Pico (debugprobe) &#8596; nRF51802 SWD</text>
-  <text x="380" y="55" text-anchor="middle" font-size="12" fill="#495057">韌體：debugprobe v2.3.1，PROBE_PIN_OFFSET 12（GPIO12 = SWCLK，GPIO13 = SWDIO）；目標板標示 SCK / SIO</text>
+  <text x="380" y="55" text-anchor="middle" font-size="12" fill="#495057">韌體：debugprobe v2.3.1，PROBE_PIN_OFFSET 12（GPIO12 = SWCLK，GPIO13 = SWDIO）；參考作者手寫註記 SCK / SIO</text>
 
   <!-- Pico -->
   <rect x="40" y="90" width="170" height="300" rx="8" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/>
@@ -56,7 +56,7 @@
 
   <!-- warning -->
   <rect x="40" y="405" width="680" height="80" rx="6" fill="#fff9db" stroke="#f59f00" stroke-width="1.5"/>
-  <text x="56" y="427" font-size="12" font-weight="bold" fill="#b07d00">目標板 debug 排針標為 SCK / SIO（參考實板照片）：SCK = SWCLK，SIO = SWDIO</text>
+  <text x="56" y="427" font-size="12" font-weight="bold" fill="#b07d00">SCK / SIO 出自參考作者手寫註記（非絲印）：SCK = SWCLK，SIO = SWDIO</text>
   <text x="56" y="447" font-size="11" fill="#5c4a00">若出現「cannot read IDR」，先檢查 SCK / SIO 有沒有對調。P8 是 UART0 TX（57600 8N1），與 SWD 無關。</text>
   <text x="56" y="467" font-size="11" fill="#5c4a00">3V3 只在目標板沒有獨立電源時接；有自供電就只接 GND + SCK + SIO。</text>
 

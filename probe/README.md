@@ -55,8 +55,9 @@ debugprobe 韌體沒有 Pico SDK 的 USB reset interface，`picotool reboot` 無
 | 3V3（pin 36） | VCC | 目標板有獨立電源時不要接 |
 | UART RX（選用） | P8 | 目標板 UART0 TX，57600 8N1 |
 
-參考專案的實板照片把目標板 debug 排針標為 **SCK / SIO**（不是 `SWDCLK` / `SWDIO`），
-對應晶片的 SWDCLK / SWDIO。該專案也是用 RP2040 debugprobe 同時接 SWD 與 UART（P8）。
+參考專案作者在實板照片上的**手寫註記**把目標板 debug 排針寫成 **SCK / SIO**
+（不是原廠絲印，本專案未獨立驗證），對應晶片的 SWDCLK / SWDIO。該專案也是用
+RP2040 debugprobe 同時接 SWD 與 UART（P8）。
 
 ## 連線確認
 

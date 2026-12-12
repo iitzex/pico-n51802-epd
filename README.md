@@ -2,8 +2,8 @@
 
 nRF51802（ARM Cortex-M0，256 KB Flash / 16 KB RAM，QFN48）電子紙標籤的開發環境與測試韌體。
 面板是 4.2 吋 400×300 三色（黑／白／紅）**WFT0420CZ15**，控制器為 UC8176（UC8276C 相容）。
-除錯與燒錄走 Raspberry Pi Pico 跑自製 debugprobe（CMSIS-DAP）；目標板的 debug 排針在
-參考專案的實板照片上標為 **SCK / SIO**，分別對應 SWDCLK / SWDIO，接到 Pico 的 GPIO12 / GPIO13。
+除錯與燒錄走 Raspberry Pi Pico 跑自製 debugprobe（CMSIS-DAP）；SWD 使用 Pico 的
+GPIO12 / GPIO13，目標板排針與晶片腳的對應見 [`docs/pinout.md`](docs/pinout.md)。
 
 ## 目前狀態
 
@@ -126,8 +126,8 @@ make clean
 | 3V3 | VCC | VDD | 目標板有獨立電源時不要接 |
 
 排針另有 **P8 = UART0 TX（57600 8N1）**，可接到 probe 的 UART RX 看除錯輸出，
-與 SWD 無關。板端標示是 **SCK / SIO**（參考專案的實板照片），不是 `SWDCLK` / `SWDIO`；
-若出現 `cannot read IDR`，先確認這兩條線有沒有對調。
+與 SWD 無關。排針上的 **SCK / SIO** 來自參考專案作者在實板照片上的**手寫註記**，
+不是原廠絲印，本專案沒有獨立驗證；若出現 `cannot read IDR`，先確認這兩條線有沒有對調。
 
 probe 韌體固定使用 GPIO12/GPIO13，重建方式見 [`probe/README.md`](probe/README.md)。
 更新 probe 只能手動 BOOTSEL（debugprobe 沒有 USB reset interface，`picotool reboot` 無效）。

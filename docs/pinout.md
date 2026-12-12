@@ -16,7 +16,9 @@ nRF51802 是 ARM Cortex-M0，**只有 SWD、沒有 JTAG**。SWDIO/nRESET 與 SWD
 
 - 兩邊**一定要共地**。
 - 目標板有獨立電源時，只接 GND + SCK + SIO，不要接 Pico 的 3V3。
-- 目標板 debug 排針在參考專案的實板照片上標為 **SCK / SIO**（= SWCLK / SWDIO），不是晶片腳名。
+- 目標板 debug 排針的 **SCK / SIO** 是參考專案作者在實板照片上的**手寫註記**
+  （`bearice/eink-n51802` 的 `docs/board.png`），不是原廠絲印，本專案沒有獨立驗證。
+  它對應 SWCLK / SWDIO；
   若出現 `Error connecting DP: cannot read IDR`，先確認 SCK / SIO 兩條線有沒有對調；
   本專案早期紀錄是對調後才連上。
 - 同一組排針另有 **P8 = UART0 TX（57600 8N1）**，可接 probe 的 UART RX 取得除錯輸出，
