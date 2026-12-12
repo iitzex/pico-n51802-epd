@@ -20,9 +20,42 @@ endif
 
 .DEFAULT_GOAL := default
 
-# nrf51_xxaa.ld = 256 KB flash / 16 KB RAM, matches nRF51802
-$(OUTPUT_DIRECTORY)/nrf51802.out:
+# Bare-metal images use nrf51_xxaa.ld (full 256 KB flash / 16 KB RAM).
+# Images that need the S130 SoftDevice are built with SD=1 and use the layout
+# in config/nrf51802_s130.ld (flash from 0x1B000, app RAM from 0x20001FE8).
+SD ?= 0
+
+ifeq ($(SD),1)
+  LINKER_SCRIPT := config/nrf51802_s130.ld
+  CFLAGS += -DSOFTDEVICE_PRESENT -DBLE_STACK_SUPPORT_REQD
+  CFLAGS += -DS130 -DNRF_SD_BLE_API_VERSION=2
+  INC_FOLDERS += \
+    $(SDK_ROOT)/components/softdevice/s130/headers \
+    $(SDK_ROOT)/components/softdevice/s130/headers/nrf51 \
+    $(SDK_ROOT)/components/softdevice/common/softdevice_handler \
+    $(SDK_ROOT)/components/ble/common \
+    $(SDK_ROOT)/components/libraries/timer \
+    $(SDK_ROOT)/components/libraries/util \
+    $(SDK_ROOT)/components/drivers_nrf/clock \
+    $(SDK_ROOT)/components/drivers_nrf/common \
+    $(SDK_ROOT)/components/drivers_nrf/delay \
+    $(SDK_ROOT)/components/libraries/log \
+    $(SDK_ROOT)/components/libraries/log/src
+  SRC_FILES += \
+    $(SDK_ROOT)/components/softdevice/common/softdevice_handler/softdevice_handler.c \
+    $(SDK_ROOT)/components/ble/common/ble_advdata.c \
+    $(SDK_ROOT)/components/ble/common/ble_srv_common.c \
+    $(SDK_ROOT)/components/libraries/timer/app_timer.c \
+    $(SDK_ROOT)/components/libraries/util/app_error.c \
+    $(SDK_ROOT)/components/libraries/util/app_error_weak.c \
+    $(SDK_ROOT)/components/libraries/util/app_util_platform.c \
+    $(SDK_ROOT)/components/libraries/util/nrf_assert.c \
+    $(SDK_ROOT)/components/drivers_nrf/clock/nrf_drv_clock.c \
+    $(SDK_ROOT)/components/drivers_nrf/common/nrf_drv_common.c
+else
   LINKER_SCRIPT := $(TEMPLATE_PATH)/nrf51_xxaa.ld
+  INC_FOLDERS += $(SDK_ROOT)/components/drivers_nrf/nrf_soc_nosd
+endif
 
 SRC_FILES += \
   $(APP_SRC) \
@@ -36,7 +69,6 @@ INC_FOLDERS += \
   $(SDK_ROOT)/components/toolchain \
   $(SDK_ROOT)/components/toolchain/cmsis/include \
   $(SDK_ROOT)/components/drivers_nrf/hal \
-  $(SDK_ROOT)/components/drivers_nrf/nrf_soc_nosd \
   $(SDK_ROOT)/components/libraries/util
 
 CFLAGS += -DNRF51
@@ -47,6 +79,12 @@ CFLAGS += -Wall -Werror -O2 -g3
 CFLAGS += -mfloat-abi=soft
 CFLAGS += -ffunction-sections -fdata-sections -fno-strict-aliasing
 CFLAGS += -fno-builtin --short-enums
+
+ifeq ($(SD),1)
+# The Nordic BLE stack sources predate modern GCC warnings; keep them
+# compiling without relaxing the flags used for our own apps.
+CFLAGS += -Wno-unused-parameter -Wno-missing-field-initializers
+endif
 
 ASMFLAGS += -x assembler-with-cpp
 ASMFLAGS += -DNRF51

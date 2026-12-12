@@ -13,6 +13,7 @@ nRF51802（ARM Cortex-M0，256 KB Flash / 16 KB RAM，QFN48）電子紙標籤的
 | EPD 通訊 | 可用（SPI、0x71 狀態、`0x71` 輪詢 BUSY 皆確認） |
 | EPD 全屏刷新 | 可用：黑 → 紅 → 白，每屏約 17.8 s（波形實測 15.4 s） |
 | EPD 圖形 | 可用：黑圓／紅方／三色條紋位置與顏色正確（含 180° 座標修正） |
+| BLE | 可用：S130 v2.0.1 已在本板跑起來，`N51802-EPD` 可掃描、可連線（`ble_probe`） |
 
 ## 目錄
 
@@ -20,6 +21,7 @@ nRF51802（ARM Cortex-M0，256 KB Flash / 16 KB RAM，QFN48）電子紙標籤的
 firmware/                  nRF51802 目標板韌體（我們的程式碼）
 ├── Makefile               make APP=<name>；輸出 _build/nrf51802.hex
 ├── apps/
+│   ├── ble_probe.c        S130 起機／廣播／連線診斷（BLE 傳圖的風險驗證）
 │   ├── epd_fill_cycle.c   全屏三連刷：黑 → 10 s → 紅 → 10 s → 白
 │   ├── epd_pattern.c      測試圖形：左上黑圓、中央紅方、右下三色條紋
 │   ├── epd_busy_probe.c   量 0x71／BUSY 在刷新期間的變化（輪詢機制的依據）
@@ -156,6 +158,7 @@ Info : nRF51802-xxxx(build code: xx) 256kB Flash, 16kB RAM
 | 文件 | 內容 |
 |---|---|
 | [`docs/epd-uc8176.md`](docs/epd-uc8176.md) | EPD 接線、已驗證指令序列、時序、平面編碼、除錯紀錄 |
+| [`docs/ble-bringup.md`](docs/ble-bringup.md) | S130 起機流程、MBR/CLENR0 開機陷阱、`ble_probe` 診斷欄位 |
 | [`docs/epd-reference-notes.md`](docs/epd-reference-notes.md) | 同一塊板的第三方韌體架構對照（BLE 協定、無 framebuffer 串流） |
 | [`docs/pinout.md`](docs/pinout.md) | QFN48/QFN32 腳位、SWD 接線、已確認的 GPIO |
 | [`docs/dependencies.md`](docs/dependencies.md) | 工具鏈與 SDK 安裝，讓 repo 不含第三方檔案 |
