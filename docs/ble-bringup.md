@@ -81,7 +81,7 @@ arm-none-eabi-nm firmware/_build/nrf51802.out | grep ble_diag
 | 8 | last disconnect reason (`BLE_HCI_*`) |
 | 9 / 10 / 11 | connection interval, slave latency, supervision timeout |
 | 13 | last GAP event id |
-| 14 / 15 | `GPIO->DIR` / `GPIO->OUT` (LED bits must stay 0) |
+| 14 / 15 | `GPIO->DIR` / `GPIO->OUT` (LED bits 3/4/5 must stay 0) |
 
 Example after one connect/disconnect:
 

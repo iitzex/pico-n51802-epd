@@ -8,6 +8,11 @@
  * After the last pin it wraps to LED_FIRST. Useful for finding which pins
  * have LEDs / test points on an unknown board.
  *
+ * The board's three LEDs are P0.03 / P0.04 / P0.05 and are active low: drive
+ * the pin to 0 to light the LED, 1 to turn it off. This matches
+ * bearice/eink-n51802 (src/nrf51_min.h PIN_LED1..3 = 3/4/5, and
+ * led_set(pin, on) writes on ? 0 : 1).
+ *
  * When LED_FIRST == LED_LAST the firmware just blinks that single pin at
  * 1 Hz continuously (no 10 s / 5 s slots).
  *
@@ -18,10 +23,10 @@
  * are only usable as GPIO while the crystal is not used (internal RC clock
  * is the reset default). */
 #ifndef LED_FIRST
-#define LED_FIRST 5
+#define LED_FIRST 3
 #endif
 #ifndef LED_LAST
-#define LED_LAST 7
+#define LED_LAST 5
 #endif
 
 #if (LED_LAST) > 31
@@ -71,9 +76,9 @@ int main(void)
 
         while (1)
         {
-            NRF_GPIO->OUTSET = mask;
+            NRF_GPIO->OUTCLR = mask;    /* on (active low) */
             wait_half_period();
-            NRF_GPIO->OUTCLR = mask;
+            NRF_GPIO->OUTSET = mask;    /* off */
             wait_half_period();
         }
     }
@@ -87,22 +92,22 @@ int main(void)
             uint32_t mask = (1UL << pin);
 
             /* Blink this pin on its own for 10 s. */
-            NRF_GPIO->OUTCLR = LED_MASK;
+            NRF_GPIO->OUTSET = LED_MASK;   /* all off (active low) */
             for (i = 0; i < BLINK_HALF_PERIODS; i++)
             {
                 if ((i & 1U) == 0U)
                 {
-                    NRF_GPIO->OUTSET = mask;
+                    NRF_GPIO->OUTCLR = mask;   /* on */
                 }
                 else
                 {
-                    NRF_GPIO->OUTCLR = mask;
+                    NRF_GPIO->OUTSET = mask;   /* off */
                 }
                 wait_half_period();
             }
 
             /* All pins off for 5 s, then move on. */
-            NRF_GPIO->OUTCLR = LED_MASK;
+            NRF_GPIO->OUTSET = LED_MASK;
             for (i = 0; i < GAP_HALF_PERIODS; i++)
             {
                 wait_half_period();

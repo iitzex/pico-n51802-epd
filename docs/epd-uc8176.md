@@ -119,6 +119,10 @@ static int color_at(int x, int y)
 
 早期用錯誤指令流時量到的 71.9 ms（PON）與 21.9 ms（DRF）短脈衝是假象，不要拿來當基準。
 
+> 參考專案 [bearice/eink-n51802](https://github.com/bearice/eink-n51802) 的筆記寫
+> 「4.2″ 面板的 BUSY 沒接到板子上、原廠韌體從不讀 P15」。本專案在這塊板子上量到的則是
+> 「被動讀不到、持續送 `0x71` 後 P15 會轉態」（上表）。兩者不影響功能：量不到就退回固定 20 秒。
+
 ## 6. 實測數據
 
 `epd_fill_cycle`（黑 → 10 s → 紅 → 10 s → 白），SWD 讀回 `epd_diag[]`：

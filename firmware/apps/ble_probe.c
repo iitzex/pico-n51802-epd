@@ -49,7 +49,7 @@
  *   [12] unused
  *   [13] last GAP event id seen
  *   [14] GPIO->DIR at the end (should stay 0x17C00)
- *   [15] GPIO->OUT at the end (LED bits must stay 0)
+ *   [15] GPIO->OUT at the end (LED bits 3/4/5 must stay 0)
  */
 
 #define DEVICE_NAME              "N51802-EPD"

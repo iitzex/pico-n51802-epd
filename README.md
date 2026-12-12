@@ -2,14 +2,15 @@
 
 nRF51802（ARM Cortex-M0，256 KB Flash / 16 KB RAM，QFN48）電子紙標籤的開發環境與測試韌體。
 面板是 4.2 吋 400×300 三色（黑／白／紅）**WFT0420CZ15**，控制器為 UC8176（UC8276C 相容）。
-除錯與燒錄走 Raspberry Pi Pico 跑自製 debugprobe（CMSIS-DAP），SWD 使用 GPIO12 / GPIO13。
+除錯與燒錄走 Raspberry Pi Pico 跑自製 debugprobe（CMSIS-DAP）；目標板的 debug 排針在
+參考專案的實板照片上標為 **SCK / SIO**，分別對應 SWDCLK / SWDIO，接到 Pico 的 GPIO12 / GPIO13。
 
 ## 目前狀態
 
 | 項目 | 狀態 |
 |---|---|
 | 工具鏈 / SDK / 燒錄鏈路 | 可用，`Verified OK` |
-| 板載 LED | P0.04 紅、P0.05 綠（active-high），目前測試韌體**不驅動任何 LED** |
+| 板載 LED | P0.03 / P0.04 / P0.05 三顆，**低電位點亮**；目前測試韌體不驅動任何 LED |
 | EPD 通訊 | 可用（SPI、0x71 狀態、`0x71` 輪詢 BUSY 皆確認） |
 | EPD 全屏刷新 | 可用：黑 → 紅 → 白，每屏約 17.8 s（波形實測 15.4 s） |
 | EPD 圖形 | 可用：黑圓／紅方／三色條紋位置與顏色正確（含 180° 座標修正） |
@@ -117,17 +118,29 @@ make clean
 
 ### SWD（Pico debugprobe）
 
-| Pico | 目標板 | 備註 |
-|---|---|---|
-| GPIO12（pin 16） | 絲印 SWDCLK | 本板絲印與實際相反，接反會 `cannot read IDR` |
-| GPIO13（pin 17） | 絲印 SWDIO / nRESET | 對調後才連上 |
-| GND | GND | 必須共地 |
-| 3V3 | VDD | 目標板有獨立電源時不要接 |
+| Pico | 目標板排針 | nRF51802 腳 | 備註 |
+|---|---|---|---|
+| GPIO12（pin 16） | SCK | SWDCLK（QFN48 pin 24 / QFN32 pin 16） | 與 SIO 對調會 `cannot read IDR` |
+| GPIO13（pin 17） | SIO | SWDIO/nRESET（QFN48 pin 23 / QFN32 pin 15） | |
+| GND | GND | VSS | 必須共地 |
+| 3V3 | VCC | VDD | 目標板有獨立電源時不要接 |
+
+排針另有 **P8 = UART0 TX（57600 8N1）**，可接到 probe 的 UART RX 看除錯輸出，
+與 SWD 無關。板端標示是 **SCK / SIO**（參考專案的實板照片），不是 `SWDCLK` / `SWDIO`；
+若出現 `cannot read IDR`，先確認這兩條線有沒有對調。
 
 probe 韌體固定使用 GPIO12/GPIO13，重建方式見 [`probe/README.md`](probe/README.md)。
 更新 probe 只能手動 BOOTSEL（debugprobe 沒有 USB reset interface，`picotool reboot` 無效）。
 
 腳位圖與完整 SWD 說明：[`docs/pinout.md`](docs/pinout.md)。
+
+### 其他板載 I/O
+
+| nRF 腳 | 功能 | 備註 |
+|---|---|---|
+| P0.03 / P0.04 / P0.05 | LED1 / LED2 / LED3 | **低電位點亮**（active-low） |
+| P0.08 | UART0 TX | 57600 8N1，接 probe UART RX |
+| P0.09 | 線圈感應輸入 | 目前不驅動、也不當喚醒源 |
 
 ## 已驗證的流程
 
@@ -199,7 +212,8 @@ tools/.venv/bin/python examples/spotify_epd/spotify_epd.py --watch        # 換�
 - nRF51802 只有 SWD、沒有 JTAG；SWDIO/nRESET 是專用腳，不是 P0.xx。
 - P0.00 / P0.01 與 16 MHz 晶振共用。本板沒有外部晶振（跑內部 16 MHz RC），
   但仍不建議把這兩腳當一般 I/O。
-- 本板 LED：P0.04 紅、P0.05 綠（active-high）；`epd_*` 測試韌體完全不驅動 LED。
+- 本板 LED：P0.03 / P0.04 / P0.05 三顆，**低電位點亮**；`epd_*` 測試韌體完全不驅動 LED。
+  先前的 `pin_scan` 預設只掃 P0.05~P0.07 且假設高電位點亮，才會漏掉 P0.03。
 
 ## 文件
 

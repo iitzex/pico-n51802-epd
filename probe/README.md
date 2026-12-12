@@ -47,12 +47,16 @@ debugprobe 韌體沒有 Pico SDK 的 USB reset interface，`picotool reboot` 無
 
 ## 接到目標板
 
-| Pico | 目標板絲印 | 備註 |
+| Pico | 目標板排針 | 備註 |
 |---|---|---|
-| GPIO12（pin 16） | SWDCLK | 本板絲印與晶片腳名相反，接反會 `cannot read IDR` |
-| GPIO13（pin 17） | SWDIO / nRESET | |
+| GPIO12（pin 16） | **SCK** | = SWCLK；與 SIO 對調會 `cannot read IDR` |
+| GPIO13（pin 17） | **SIO** | = SWDIO / nRESET |
 | GND（pin 18 等） | GND | 必須共地 |
-| 3V3（pin 36） | VDD | 目標板有獨立電源時不要接 |
+| 3V3（pin 36） | VCC | 目標板有獨立電源時不要接 |
+| UART RX（選用） | P8 | 目標板 UART0 TX，57600 8N1 |
+
+參考專案的實板照片把目標板 debug 排針標為 **SCK / SIO**（不是 `SWDCLK` / `SWDIO`），
+對應晶片的 SWDCLK / SWDIO。該專案也是用 RP2040 debugprobe 同時接 SWD 與 UART（P8）。
 
 ## 連線確認
 
