@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# build output
+firmware/_build/
+probe/build/
+
+# third-party SDKs / tool sources (install locally, see docs/dependencies.md)
+vendor/
+
+# probe firmware image (rebuild with scripts/build-debugprobe.sh)
+probe/*.uf2
+
+# python
+__pycache__/
+*.pyc

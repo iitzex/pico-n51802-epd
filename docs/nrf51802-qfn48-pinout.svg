@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="350.0" y="40" text-anchor="middle" font-size="22" font-weight="bold" fill="#212529">nRF51802 – QFN48 (QFAA)</text>
+<text x="350.0" y="64" text-anchor="middle" font-size="12" fill="#495057">6 x 6 mm, 48 pins, 31 GPIOs</text>
+<rect x="190" y="190" width="320" height="320" rx="6" fill="#f8f9fa" stroke="#343a40" stroke-width="2"/>
+<circle cx="178" cy="178" r="4" fill="#343a40"/>
+<text x="170" y="181" text-anchor="end" font-size="9" fill="#343a40">pin 1</text>
+<rect x="172" y="196.33333333333334" width="18" height="14" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="206.33333333333334" text-anchor="end" font-size="8" fill="#495057">1</text>
+<text x="198" y="206.33333333333334" font-size="9" fill="#1c3d5a">VDD</text>
+<rect x="172" y="223.0" width="18" height="14" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="233.0" text-anchor="end" font-size="8" fill="#495057">2</text>
+<text x="198" y="233.0" font-size="9" fill="#1c3d5a">DCC</text>
+<rect x="172" y="249.66666666666669" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="259.6666666666667" text-anchor="end" font-size="8" fill="#495057">3</text>
+<text x="198" y="259.6666666666667" font-size="9" fill="#212529">P0.30</text>
+<rect x="172" y="276.33333333333337" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="286.33333333333337" text-anchor="end" font-size="8" fill="#495057">4</text>
+<text x="198" y="286.33333333333337" font-size="9" fill="#212529">P0.00</text>
+<rect x="172" y="303.0" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="313.0" text-anchor="end" font-size="8" fill="#495057">5</text>
+<text x="198" y="313.0" font-size="9" fill="#212529">P0.01</text>
+<rect x="172" y="329.6666666666667" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="339.6666666666667" text-anchor="end" font-size="8" fill="#495057">6</text>
+<text x="198" y="339.6666666666667" font-size="9" fill="#212529">P0.02</text>
+<rect x="172" y="356.33333333333337" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="366.33333333333337" text-anchor="end" font-size="8" fill="#495057">7</text>
+<text x="198" y="366.33333333333337" font-size="9" fill="#212529">P0.03</text>
+<rect x="172" y="383.0" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="393.0" text-anchor="end" font-size="8" fill="#495057">8</text>
+<text x="198" y="393.0" font-size="9" fill="#212529">P0.04</text>
+<rect x="172" y="409.6666666666667" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="419.6666666666667" text-anchor="end" font-size="8" fill="#495057">9</text>
+<text x="198" y="419.6666666666667" font-size="9" fill="#212529">P0.05</text>
+<rect x="172" y="436.33333333333337" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="446.33333333333337" text-anchor="end" font-size="8" fill="#495057">10</text>
+<text x="198" y="446.33333333333337" font-size="9" fill="#212529">P0.06</text>
+<rect x="172" y="463.0" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="473.0" text-anchor="end" font-size="8" fill="#495057">11</text>
+<text x="198" y="473.0" font-size="9" fill="#212529">P0.07</text>
+<rect x="172" y="489.6666666666667" width="18" height="14" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="166" y="499.6666666666667" text-anchor="end" font-size="8" fill="#495057">12</text>
+<text x="198" y="499.6666666666667" font-size="9" fill="#1c3d5a">VDD</text>
+<rect x="196.33333333333334" y="510" width="14" height="18" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="203.33333333333334" y="539" text-anchor="middle" font-size="8" fill="#495057">13</text>
+<text x="203.33333333333334" y="502" text-anchor="middle" font-size="9" fill="#1c3d5a">VSS</text>
+<rect x="223.0" y="510" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="230.0" y="539" text-anchor="middle" font-size="8" fill="#495057">14</text>
+<text x="230.0" y="502" text-anchor="middle" font-size="9" fill="#212529">P0.08</text>
+<rect x="249.66666666666669" y="510" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="256.6666666666667" y="539" text-anchor="middle" font-size="8" fill="#495057">15</text>
+<text x="256.6666666666667" y="502" text-anchor="middle" font-size="9" fill="#212529">P0.09</text>
+<rect x="276.33333333333337" y="510" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="283.33333333333337" y="539" text-anchor="middle" font-size="8" fill="#495057">16</text>
+<text x="283.33333333333337" y="502" text-anchor="middle" font-size="9" fill="#212529">P0.10</text>
+<rect x="303.0" y="510" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="310.0" y="539" text-anchor="middle" font-size="8" fill="#495057">17</text>
+<text x="310.0" y="502" text-anchor="middle" font-size="9" fill="#212529">P0.11</text>
+<rect x="329.6666666666667" y="510" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="336.6666666666667" y="539" text-anchor="middle" font-size="8" fill="#495057">18</text>
+<text x="336.6666666666667" y="502" text-anchor="middle" font-size="9" fill="#212529">P0.12</text>
+<rect x="356.33333333333337" y="510" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="363.33333333333337" y="539" text-anchor="middle" font-size="8" fill="#495057">19</text>
+<text x="363.33333333333337" y="502" text-anchor="middle" font-size="9" fill="#212529">P0.13</text>
+<rect x="383.0" y="510" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="390.0" y="539" text-anchor="middle" font-size="8" fill="#495057">20</text>
+<text x="390.0" y="502" text-anchor="middle" font-size="9" fill="#212529">P0.14</text>
+<rect x="409.6666666666667" y="510" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="416.6666666666667" y="539" text-anchor="middle" font-size="8" fill="#495057">21</text>
+<text x="416.6666666666667" y="502" text-anchor="middle" font-size="9" fill="#212529">P0.15</text>
+<rect x="436.33333333333337" y="510" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="443.33333333333337" y="539" text-anchor="middle" font-size="8" fill="#495057">22</text>
+<text x="443.33333333333337" y="502" text-anchor="middle" font-size="9" fill="#212529">P0.16</text>
+<rect x="463.0" y="510" width="14" height="18" fill="#ffa94d" stroke="#868e96" stroke-width="0.7"/>
+<text x="470.0" y="539" text-anchor="middle" font-size="8" fill="#495057">23</text>
+<text x="470.0" y="502" text-anchor="middle" font-size="9" fill="#000000">SWDIO/nRESET</text>
+<rect x="489.6666666666667" y="510" width="14" height="18" fill="#ffa94d" stroke="#868e96" stroke-width="0.7"/>
+<text x="496.6666666666667" y="539" text-anchor="middle" font-size="8" fill="#495057">24</text>
+<text x="496.6666666666667" y="502" text-anchor="middle" font-size="9" fill="#000000">SWDCLK</text>
+<rect x="510" y="489.6666666666667" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="499.6666666666667" font-size="8" fill="#495057">25</text>
+<text x="502" y="499.6666666666667" text-anchor="end" font-size="9" fill="#212529">P0.17</text>
+<rect x="510" y="463.0" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="473.0" font-size="8" fill="#495057">26</text>
+<text x="502" y="473.0" text-anchor="end" font-size="9" fill="#212529">P0.18</text>
+<rect x="510" y="436.3333333333333" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="446.3333333333333" font-size="8" fill="#495057">27</text>
+<text x="502" y="446.3333333333333" text-anchor="end" font-size="9" fill="#212529">P0.19</text>
+<rect x="510" y="409.66666666666663" width="18" height="14" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="419.66666666666663" font-size="8" fill="#495057">28</text>
+<text x="502" y="419.66666666666663" text-anchor="end" font-size="9" fill="#212529">P0.20</text>
+<rect x="510" y="383.0" width="18" height="14" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="393.0" font-size="8" fill="#495057">29</text>
+<text x="502" y="393.0" text-anchor="end" font-size="9" fill="#1c3d5a">DEC2</text>
+<rect x="510" y="356.3333333333333" width="18" height="14" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="366.3333333333333" font-size="8" fill="#495057">30</text>
+<text x="502" y="366.3333333333333" text-anchor="end" font-size="9" fill="#1c3d5a">VDD_PA</text>
+<rect x="510" y="329.66666666666663" width="18" height="14" fill="#e5dbff" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="339.66666666666663" font-size="8" fill="#495057">31</text>
+<text x="502" y="339.66666666666663" text-anchor="end" font-size="9" fill="#2b1a52">ANT1</text>
+<rect x="510" y="303.0" width="18" height="14" fill="#e5dbff" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="313.0" font-size="8" fill="#495057">32</text>
+<text x="502" y="313.0" text-anchor="end" font-size="9" fill="#2b1a52">ANT2</text>
+<rect x="510" y="276.3333333333333" width="18" height="14" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="286.3333333333333" font-size="8" fill="#495057">33</text>
+<text x="502" y="286.3333333333333" text-anchor="end" font-size="9" fill="#1c3d5a">VSS</text>
+<rect x="510" y="249.66666666666663" width="18" height="14" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="259.66666666666663" font-size="8" fill="#495057">34</text>
+<text x="502" y="259.66666666666663" text-anchor="end" font-size="9" fill="#1c3d5a">VSS</text>
+<rect x="510" y="223.0" width="18" height="14" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="233.0" font-size="8" fill="#495057">35</text>
+<text x="502" y="233.0" text-anchor="end" font-size="9" fill="#1c3d5a">AVDD</text>
+<rect x="510" y="196.33333333333331" width="18" height="14" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="534" y="206.33333333333331" font-size="8" fill="#495057">36</text>
+<text x="502" y="206.33333333333331" text-anchor="end" font-size="9" fill="#1c3d5a">AVDD</text>
+<rect x="489.6666666666667" y="172" width="14" height="18" fill="#c3fae8" stroke="#868e96" stroke-width="0.7"/>
+<text x="496.6666666666667" y="168" text-anchor="middle" font-size="8" fill="#495057">37</text>
+<text x="496.6666666666667" y="200" text-anchor="middle" font-size="9" fill="#0b3d34">XC1</text>
+<rect x="463.0" y="172" width="14" height="18" fill="#c3fae8" stroke="#868e96" stroke-width="0.7"/>
+<text x="470.0" y="168" text-anchor="middle" font-size="8" fill="#495057">38</text>
+<text x="470.0" y="200" text-anchor="middle" font-size="9" fill="#0b3d34">XC2</text>
+<rect x="436.3333333333333" y="172" width="14" height="18" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="443.3333333333333" y="168" text-anchor="middle" font-size="8" fill="#495057">39</text>
+<text x="443.3333333333333" y="200" text-anchor="middle" font-size="9" fill="#1c3d5a">DEC1</text>
+<rect x="409.66666666666663" y="172" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="416.66666666666663" y="168" text-anchor="middle" font-size="8" fill="#495057">40</text>
+<text x="416.66666666666663" y="200" text-anchor="middle" font-size="9" fill="#212529">P0.21</text>
+<rect x="383.0" y="172" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="390.0" y="168" text-anchor="middle" font-size="8" fill="#495057">41</text>
+<text x="390.0" y="200" text-anchor="middle" font-size="9" fill="#212529">P0.22</text>
+<rect x="356.3333333333333" y="172" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="363.3333333333333" y="168" text-anchor="middle" font-size="8" fill="#495057">42</text>
+<text x="363.3333333333333" y="200" text-anchor="middle" font-size="9" fill="#212529">P0.23</text>
+<rect x="329.66666666666663" y="172" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="336.66666666666663" y="168" text-anchor="middle" font-size="8" fill="#495057">43</text>
+<text x="336.66666666666663" y="200" text-anchor="middle" font-size="9" fill="#212529">P0.24</text>
+<rect x="303.0" y="172" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="310.0" y="168" text-anchor="middle" font-size="8" fill="#495057">44</text>
+<text x="310.0" y="200" text-anchor="middle" font-size="9" fill="#212529">P0.25</text>
+<rect x="276.3333333333333" y="172" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="283.3333333333333" y="168" text-anchor="middle" font-size="8" fill="#495057">45</text>
+<text x="283.3333333333333" y="200" text-anchor="middle" font-size="9" fill="#212529">P0.26</text>
+<rect x="249.66666666666663" y="172" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="256.66666666666663" y="168" text-anchor="middle" font-size="8" fill="#495057">46</text>
+<text x="256.66666666666663" y="200" text-anchor="middle" font-size="9" fill="#212529">P0.27</text>
+<rect x="223.0" y="172" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="230.0" y="168" text-anchor="middle" font-size="8" fill="#495057">47</text>
+<text x="230.0" y="200" text-anchor="middle" font-size="9" fill="#212529">P0.28</text>
+<rect x="196.33333333333331" y="172" width="14" height="18" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="203.33333333333331" y="168" text-anchor="middle" font-size="8" fill="#495057">48</text>
+<text x="203.33333333333331" y="200" text-anchor="middle" font-size="9" fill="#212529">P0.29</text>
+<text x="350.0" y="344.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#212529">nRF51802</text>
+<text x="350.0" y="362.0" text-anchor="middle" font-size="10" fill="#495057">top view</text>
+<text x="40" y="606" font-size="11" font-weight="bold" fill="#212529">Legend</text>
+<rect x="40" y="611" width="14" height="10" fill="#ffa94d" stroke="#868e96" stroke-width="0.7"/>
+<text x="60" y="620" font-size="10" fill="#495057">SWD (debug)</text>
+<rect x="40" y="627" width="14" height="10" fill="#d0ebff" stroke="#868e96" stroke-width="0.7"/>
+<text x="60" y="636" font-size="10" fill="#495057">Power / decoupling</text>
+<rect x="40" y="643" width="14" height="10" fill="#e5dbff" stroke="#868e96" stroke-width="0.7"/>
+<text x="60" y="652" font-size="10" fill="#495057">RF</text>
+<rect x="40" y="659" width="14" height="10" fill="#c3fae8" stroke="#868e96" stroke-width="0.7"/>
+<text x="60" y="668" font-size="10" fill="#495057">Clock</text>
+<rect x="40" y="675" width="14" height="10" fill="#f1f3f5" stroke="#868e96" stroke-width="0.7"/>
+<text x="60" y="684" font-size="10" fill="#495057">GPIO</text>
+<text x="670" y="620" text-anchor="end" font-size="10" fill="#495057">Pin 1 = top-left, numbering counter-clockwise</text>
+<text x="670" y="636" text-anchor="end" font-size="10" fill="#495057">Exposed centre pad → GND</text>
+<text x="670" y="660" text-anchor="end" font-size="9" fill="#868e96">Source: nRF51802 Product Specification v1.2</text>
+</svg>

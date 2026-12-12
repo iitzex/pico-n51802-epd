@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="520" viewBox="0 0 760 520" font-family="Helvetica, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+
+  <text x="380" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#212529">Pico (debugprobe) &#8596; nRF51802 SWD</text>
+  <text x="380" y="55" text-anchor="middle" font-size="12" fill="#495057">韌體：debugprobe v2.3.1，PROBE_PIN_OFFSET 12（GPIO12 = SWCLK，GPIO13 = SWDIO）</text>
+
+  <!-- Pico -->
+  <rect x="40" y="90" width="170" height="300" rx="8" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/>
+  <text x="125" y="115" text-anchor="middle" font-size="14" font-weight="bold" fill="#1971c2">Raspberry Pi Pico</text>
+  <text x="125" y="132" text-anchor="middle" font-size="10" fill="#495057">（當 CMSIS-DAP probe）</text>
+
+  <!-- Pico pins (right edge) -->
+  <g font-size="11" fill="#212529">
+    <rect x="205" y="140" width="6" height="14" fill="#ffa94d" stroke="#868e96" stroke-width="0.7"/>
+    <text x="200" y="151" text-anchor="end">GPIO12 (pin 16)</text>
+
+    <rect x="205" y="185" width="6" height="14" fill="#ffd43b" stroke="#868e96" stroke-width="0.7"/>
+    <text x="200" y="196" text-anchor="end">GPIO13 (pin 17)</text>
+
+    <rect x="205" y="230" width="6" height="14" fill="#343a40" stroke="#868e96" stroke-width="0.7"/>
+    <text x="200" y="241" text-anchor="end">GND (pin 18)</text>
+
+    <rect x="205" y="305" width="6" height="14" fill="#fa5252" stroke="#868e96" stroke-width="0.7"/>
+    <text x="200" y="316" text-anchor="end">3V3 OUT (pin 36)</text>
+  </g>
+
+  <!-- nRF51802 -->
+  <rect x="420" y="105" width="220" height="250" rx="8" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/>
+  <text x="530" y="130" text-anchor="middle" font-size="14" font-weight="bold" fill="#e8590c">nRF51802</text>
+  <text x="530" y="147" text-anchor="middle" font-size="10" fill="#495057">QFN48 / QFN32</text>
+
+  <g font-size="11" fill="#212529">
+    <rect x="414" y="150" width="6" height="14" fill="#ffa94d" stroke="#868e96" stroke-width="0.7"/>
+    <text x="426" y="161">SWDCLK (pin 24 / 16)</text>
+
+    <rect x="414" y="195" width="6" height="14" fill="#ffd43b" stroke="#868e96" stroke-width="0.7"/>
+    <text x="426" y="206">SWDIO/nRESET (pin 23 / 15)</text>
+
+    <rect x="414" y="240" width="6" height="14" fill="#343a40" stroke="#868e96" stroke-width="0.7"/>
+    <text x="426" y="251">GND</text>
+
+    <rect x="414" y="315" width="6" height="14" fill="#fa5252" stroke="#868e96" stroke-width="0.7"/>
+    <text x="426" y="326">VDD (1.8–3.6 V)</text>
+  </g>
+
+  <!-- wires -->
+  <path d="M211 147 H330 V157 H414" fill="none" stroke="#f76707" stroke-width="2.5"/>
+  <path d="M211 192 H350 V202 H414" fill="none" stroke="#f59f00" stroke-width="2.5"/>
+  <path d="M211 237 H370 V247 H414" fill="none" stroke="#212529" stroke-width="2.5"/>
+  <path d="M211 312 H390 V322 H414" fill="none" stroke="#fa5252" stroke-width="2.5" stroke-dasharray="6 4"/>
+
+  <text x="300" y="140" text-anchor="middle" font-size="11" fill="#f76707" font-weight="bold">SWCLK</text>
+  <text x="320" y="185" text-anchor="middle" font-size="11" fill="#b07d00" font-weight="bold">SWDIO</text>
+  <text x="340" y="230" text-anchor="middle" font-size="11" fill="#212529" font-weight="bold">GND</text>
+  <text x="350" y="305" text-anchor="middle" font-size="11" fill="#fa5252" font-weight="bold">3V3（選用）</text>
+
+  <!-- warning -->
+  <rect x="40" y="405" width="680" height="80" rx="6" fill="#fff9db" stroke="#f59f00" stroke-width="1.5"/>
+  <text x="56" y="427" font-size="12" font-weight="bold" fill="#b07d00">實測注意：這塊目標板的 SWDIO / SWCLK 絲印與實際相反</text>
+  <text x="56" y="447" font-size="11" fill="#5c4a00">第一次照絲印接會出現「cannot read IDR」，把兩條線對調就會通。</text>
+  <text x="56" y="467" font-size="11" fill="#5c4a00">3V3 只在目標板沒有獨立電源時接；有自供電就只接 GND + SWDIO + SWCLK。</text>
+
+  <text x="715" y="508" text-anchor="end" font-size="9" fill="#adb5bd">SWD only, no JTAG</text>
+</svg>
