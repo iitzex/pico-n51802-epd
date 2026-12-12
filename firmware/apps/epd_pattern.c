@@ -10,7 +10,9 @@
  *   reset (3 pulses) -> 0x04 PON -> 0x00 {0x0F,0x0D}
  *   -> 0x10 + 15000 bytes (black plane, 1 = not black)
  *   -> 0x13 + 15000 bytes (red plane, sent inverted: 0 = red)
- *   -> 0x12 refresh -> wait 20 s (fixed; BUSY is not reliable on this panel)
+ *   -> 0x12 refresh -> wait 20 s (fixed here; epd_fill_cycle already uses the
+ *      faster epd_wait_refresh() 0x71/BUSY path, this image is pending a
+ *      visual re-check before switching)
  *   -> 0x50 = 0xF7 -> 0x02 POF -> 0x07 = 0xA5 deep sleep
  *
  * Test image (white background):

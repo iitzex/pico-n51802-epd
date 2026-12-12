@@ -151,6 +151,65 @@ static inline uint8_t epd_read_status(void)
     return value;
 }
 
+/* Wait for the 0x12 waveform to finish.
+ *
+ * The BUSY line only tracks progress while 0x71 GET STATUS keeps being sent:
+ * polling it passively shows nothing, but with 0x71 in the loop BUSY asserts
+ * within ~100 ms of 0x12 and releases after ~15.4 s (measured on this panel,
+ * apps/epd_busy_probe.c). The same trick is what the reference firmware for
+ * this tag (uarix/nRF51-EPD, Waveshare EPD_4in2b_V2) relies on.
+ *
+ * Phase A waits for BUSY to assert, phase B for it to release. If BUSY never
+ * asserts the controller is not reporting progress, *fallback is set and the
+ * caller must keep the conservative fixed delay instead of trusting this.
+ *
+ * Returns 0x12 -> release time in us, or 0 when nothing was measured.
+ */
+static inline uint32_t epd_wait_refresh(uint32_t *fallback)
+{
+    uint32_t t0 = epd_now();
+    uint32_t seen_low = 0;
+
+    *fallback = 0;
+    epd_delay_ms(20);
+
+    for (;;)
+    {
+        (void)epd_read_status();
+        if (!epd_pin_level(EPD_PIN_BUSY))
+        {
+            seen_low = 1;
+            break;
+        }
+        if ((epd_now() - t0) > 2000000UL)
+        {
+            break;
+        }
+        epd_delay_ms(20);
+    }
+
+    if (!seen_low)
+    {
+        *fallback = 1;
+        return 0;
+    }
+
+    for (;;)
+    {
+        (void)epd_read_status();
+        if (epd_pin_level(EPD_PIN_BUSY))
+        {
+            return epd_now() - t0;
+        }
+        if ((epd_now() - t0) > 25000000UL)
+        {
+            *fallback = 1;
+            return 0;
+        }
+        epd_delay_ms(50);
+    }
+}
+
 static inline void epd_gpio_init(void)
 {
     nrf_gpio_cfg_output(EPD_PIN_MOSI);

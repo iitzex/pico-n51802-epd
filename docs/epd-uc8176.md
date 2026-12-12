@@ -86,35 +86,53 @@ static int color_at(int x, int y)
 
 見 [`../firmware/apps/epd_pattern.c`](../firmware/apps/epd_pattern.c)。
 
-## 5. BUSY 不可信
+## 5. BUSY 要靠 `0x71` 才會動
+
+這件事繞了一圈才弄清楚，結論跟第一版相反，所以保留整個過程：
 
 - 閒置時 BUSY = **高電位**
-- 用正確序列做一次真正的 20 s 刷新時，**看不到任何 BUSY 脈衝**
-- 原廠韌體從不讀 BUSY，全部用固定延遲
-- 早期用錯誤的指令流時反而量到 71.9 ms（PON）與 21.9 ms（DRF）的短脈衝，那是假象
+- **被動盯** BUSY 做一次真正的刷新，**什麼都看不到**（曾據此下結論「BUSY 不可信」）
+- 真正的原因是：這顆控制器要**持續送 `0x71` GET STATUS** 才會把刷新進度反映到 BUSY 上
+- 每 100 ms 送一次 `0x71` 再取樣 BUSY，量到的結果：
 
-結論：**不要用 BUSY 判斷刷新完成**，`0x12` 之後固定等 20 s。
-`0x71` GET STATUS 可以讀（需要把 MOSI 暫時改成輸入），但數值只用於診斷：
+| 時間 | BUSY | `0x71` 讀值 | 意義 |
+|---|---|---|---|
+| `0x12` 後 0 ms | 低 | `0x0E` | 波形開始 |
+| 15393 ms | 高 | `0x8E` | 波形結束 |
+
+也就是**實際刷新約 15.4 秒**，先前固定等 20 秒多了 4.6 秒。驗證程式是
+[`../firmware/apps/epd_busy_probe.c`](../firmware/apps/epd_busy_probe.c)。
+
+現在的 `epd_wait_refresh()`（[`../firmware/drivers/epd_uc8176.h`](../firmware/drivers/epd_uc8176.h)）分兩段：
+先等 BUSY 拉低（2 s 內沒拉到就視為不回報），再等它放開（上限 25 s）。
+任何一段失敗就**退回固定 20 秒**，不會因為量不到而提早收工。
+
+其他 `0x71` 讀值（只用於診斷）：
 
 | 情境 | 讀值 |
 |---|---|
 | 錯誤初始化、PON 前 | `0x12` |
 | 錯誤初始化、PON 後 | `0x15` |
 | 正確序列、PON 後 | `0x0A` |
+| 正確序列、DRF 進行中 | `0x0E` |
+| 正確序列、DRF 完成 | `0x8E` |
+
+早期用錯誤指令流時量到的 71.9 ms（PON）與 21.9 ms（DRF）短脈衝是假象，不要拿來當基準。
 
 ## 6. 實測數據
 
 `epd_fill_cycle`（黑 → 10 s → 紅 → 10 s → 白），SWD 讀回 `epd_diag[]`：
 
-| 項目 | 值 |
-|---|---|
-| 第 1 屏（黑） | 22363 ms |
-| 第 2 屏（紅） | 22363 ms |
-| 第 3 屏（白） | 22366 ms |
-| 總時間 | 87113 ms（3×22.4 + 2×10） |
-| 每屏資料量 | 15000 + 15000 bytes |
-| PON 等待 | 1 s（固定） |
-| DRF 等待 | 20 s（固定） |
+| 項目 | 固定 20 s 版 | 0x71 輪詢版 |
+|---|---|---|
+| 第 1 屏（黑） | 22363 ms | 17756 ms |
+| 第 2 屏（紅） | 22363 ms | 17756 ms |
+| 第 3 屏（白） | 22366 ms | 17760 ms |
+| 總時間 | 87113 ms | **73294 ms** |
+| `0x12` → BUSY 放開 | — | 15393 / 15393 / 15393 ms |
+| 退回固定延遲次數 | — | 0 |
+
+每屏剩下的固定成本：reset ~0.18 s、PON 1 s、送 30000 bytes ~0.4 s、收尾（`0x50`/`0x02`/`0x07`）~0.7 s。
 
 `epd_pattern` 的圖形（已被使用者目視確認）：
 
@@ -133,11 +151,14 @@ static int color_at(int x, int y)
 
 | 影像 | magic | 主要欄位 |
 |---|---|---|
-| `epd_fill_cycle` | `0x45504436`（EPD6） | stage、完成的屏數、總 ms、每屏 ms、DIR/IN |
+| `epd_fill_cycle` | `0x45504436`（EPD6） | stage、完成的屏數、總 ms、每屏 ms、波形等待 ms、退回次數、DIR/IN |
 | `epd_pattern` | `0x45504435`（EPD5） | stage、兩平面 bytes、DRF 脈衝、總 ms、DIR/IN |
+| `epd_busy_probe` | `0x45504437`（EPD7） | 0x71 輪詢次數、BUSY 為低的次數、轉態時間與狀態值 |
 | `epd_probe` | `0x45504432`（EPD2） | BUSY 取樣、上/下拉測試、0x71 讀值 |
 
-完整欄位定義在各 `apps/*.c` 檔頭註解。
+完整欄位定義在各 `apps/*.c` 檔頭註解。陣列起點可用
+`arm-none-eabi-nm firmware/_build/nrf51802.out | grep epd_diag` 確認，
+目前都是 `0x20000028`。
 
 ## 8. 除錯歷程（摘要）
 
@@ -146,10 +167,14 @@ static int color_at(int x, int y)
 3. 改用原廠逆向序列 → 22.7 s，畫面出現
 4. 圖形位置旋轉 180° → 軟體鏡射座標
 5. 顏色、位置全對 → 接上三連刷與 LED 關閉
+6. 對照同型板第三方韌體（[`epd-reference-notes.md`](epd-reference-notes.md)）發現 BUSY 要配 `0x71`
+   才會動 → 每屏 22.4 s 降到 17.8 s
 
 ## 9. 參考
 
 - 同一塊板子的原廠韌體逆向：[bearice/eink-n51802](https://github.com/bearice/eink-n51802)
   （`src/panel_wft0420.c`、`src/epd_bus.c`）
 - UC8276C 控制器整理：[tuhde/Periph wiki — UC8276C](https://github-wiki-see.page/m/tuhde/Periph/wiki/UC8276C)
+- 同一塊板的第三方韌體：[uarix/nRF51-EPD](https://github.com/uarix/nRF51-EPD)（架構對照見
+  [`epd-reference-notes.md`](epd-reference-notes.md)）
 - nRF51802 Product Specification v1.2

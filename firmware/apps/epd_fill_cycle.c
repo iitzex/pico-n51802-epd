@@ -12,7 +12,7 @@
  *   reset (3 pulses) -> 0x04 PON -> 0x00 {0x0F,0x0D}
  *   -> 0x10 + 15000 bytes (black plane, 1 = not black)
  *   -> 0x13 + 15000 bytes (red plane, sent inverted: 0 = red)
- *   -> 0x12 refresh -> wait 20 s (BUSY is not reliable on this panel)
+ *   -> 0x12 refresh -> poll 0x71/BUSY until the waveform ends (~15.4 s)
  *   -> 0x50 = 0xF7 -> 0x02 POF -> 0x07 = 0xA5 deep sleep
  *
  * Plane bytes per screen:
@@ -33,11 +33,12 @@
  *   [4]  cycle 1 (black) duration, ms
  *   [5]  cycle 2 (red) duration, ms
  *   [6]  cycle 3 (white) duration, ms
- *   [7]  first DRF BUSY low pulse, us (0 = none in 2 s)
- *   [8]  last DRF BUSY low pulse, us
+ *   [7]  refresh wait from 0x12 to BUSY release, first screen, ms
+ *   [8]  refresh wait, last screen, ms
  *   [9]  0x71 status after the first PON (best effort)
  *   [10] GPIO->IN at the end
  *   [11] GPIO->DIR at the end
+ *   [12] refreshes where BUSY never asserted (fell back to the fixed 20 s)
  */
 
 #define EPD_WIDTH   400
@@ -96,6 +97,8 @@ static uint32_t show_screen(uint8_t bw_value, uint8_t red_value, int first, int 
     uint32_t t0 = epd_now();
     uint32_t t_mark;
     uint32_t elapsed;
+    uint32_t wait;
+    uint32_t fallback;
 
     epd_reset();
 
@@ -122,18 +125,23 @@ static uint32_t show_screen(uint8_t bw_value, uint8_t red_value, int first, int 
 
     t_mark = epd_now();
     epd_cmd(0x12);                       /* display refresh */
-    if (first)
+    wait = epd_wait_refresh(&fallback);
+    if (fallback)
     {
-        epd_diag[7] = watch_busy_pulse_us(2000000UL);
+        epd_diag[12]++;                  /* BUSY silent: keep the old fixed wait */
+        elapsed = epd_now() - t_mark;
+        if (elapsed < 20000000UL)
+        {
+            epd_delay_us(20000000UL - elapsed);
+        }
     }
-    if (last)
+    else if (first)
     {
-        epd_diag[8] = watch_busy_pulse_us(2000000UL);
+        epd_diag[7] = wait / 1000UL;
     }
-    elapsed = epd_now() - t_mark;
-    if (elapsed < 20000000UL)
+    else if (last)
     {
-        epd_delay_us(20000000UL - elapsed);   /* waveform needs ~20 s */
+        epd_diag[8] = wait / 1000UL;
     }
 
     epd_cmd(0x50);                       /* VCOM / data interval */

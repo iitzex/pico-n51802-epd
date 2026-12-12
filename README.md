@@ -10,8 +10,8 @@ nRF51802（ARM Cortex-M0，256 KB Flash / 16 KB RAM，QFN48）電子紙標籤的
 |---|---|
 | 工具鏈 / SDK / 燒錄鏈路 | 可用，`Verified OK` |
 | 板載 LED | P0.04 紅、P0.05 綠（active-high），目前測試韌體**不驅動任何 LED** |
-| EPD 通訊 | 可用（SPI、BUSY、0x71 狀態皆確認） |
-| EPD 全屏刷新 | 可用：黑 → 紅 → 白，每屏約 22.4 s |
+| EPD 通訊 | 可用（SPI、0x71 狀態、`0x71` 輪詢 BUSY 皆確認） |
+| EPD 全屏刷新 | 可用：黑 → 紅 → 白，每屏約 17.8 s（波形實測 15.4 s） |
 | EPD 圖形 | 可用：黑圓／紅方／三色條紋位置與顏色正確（含 180° 座標修正） |
 
 ## 目錄
@@ -22,10 +22,11 @@ firmware/                  nRF51802 目標板韌體（我們的程式碼）
 ├── apps/
 │   ├── epd_fill_cycle.c   全屏三連刷：黑 → 10 s → 紅 → 10 s → 白
 │   ├── epd_pattern.c      測試圖形：左上黑圓、中央紅方、右下三色條紋
+│   ├── epd_busy_probe.c   量 0x71／BUSY 在刷新期間的變化（輪詢機制的依據）
 │   ├── epd_probe.c        EPD 連線／BUSY／狀態的診斷韌體
 │   └── pin_scan.c         逐腳掃描 GPIO（找 LED／測試點用）
 ├── drivers/
-│   └── epd_uc8176.h       EPD 硬體層：腳位、SPI、reset、deep sleep
+│   └── epd_uc8176.h       EPD 硬體層：腳位、SPI、reset、刷新等待、deep sleep
 └── config/sdk_config.h
 
 probe/                     Pico debugprobe 的預編譯 UF2 與重建說明
@@ -99,7 +100,7 @@ make clean
 | P0.12 | 18 | 12 | CS | 每個 byte 一個脈衝 |
 | P0.13 | 19 | 11 | DC | 低 = command、高 = data |
 | P0.14 | 20 | 10 | RST | 低動作 |
-| P0.15 | 21 | 9 | BUSY | 此面板不可靠，見 EPD 文件 |
+| P0.15 | 21 | 9 | BUSY | 只在持續送 `0x71` 時反映進度 |
 | P0.16 | 22 | 8 | BS1 | 拉低 = 4-wire SPI |
 
 細節、完整指令序列與量測數據見 [`docs/epd-uc8176.md`](docs/epd-uc8176.md)。
@@ -133,8 +134,9 @@ Info : nRF51802-xxxx(build code: xx) 256kB Flash, 16kB RAM
 
 | 欄位 | 值 |
 |---|---|
-| 每屏耗時 | 22363 / 22363 / 22366 ms |
-| 總耗時 | 87113 ms（= 3×22.4 + 2×10 s） |
+| 每屏耗時 | 17756 / 17756 / 17760 ms |
+| 總耗時 | 73294 ms（= 3×17.8 + 2×10 s） |
+| 波形時間（`0x12` → BUSY 放開） | 15393 ms／屏 |
 | 黑平面 / 紅平面 | 各 15000 bytes |
 
 ## 注意事項
@@ -154,6 +156,7 @@ Info : nRF51802-xxxx(build code: xx) 256kB Flash, 16kB RAM
 | 文件 | 內容 |
 |---|---|
 | [`docs/epd-uc8176.md`](docs/epd-uc8176.md) | EPD 接線、已驗證指令序列、時序、平面編碼、除錯紀錄 |
+| [`docs/epd-reference-notes.md`](docs/epd-reference-notes.md) | 同一塊板的第三方韌體架構對照（BLE 協定、無 framebuffer 串流） |
 | [`docs/pinout.md`](docs/pinout.md) | QFN48/QFN32 腳位、SWD 接線、已確認的 GPIO |
 | [`docs/dependencies.md`](docs/dependencies.md) | 工具鏈與 SDK 安裝，讓 repo 不含第三方檔案 |
 | [`probe/README.md`](probe/README.md) | probe 韌體建置與燒入 |
@@ -162,5 +165,6 @@ Info : nRF51802-xxxx(build code: xx) 256kB Flash, 16kB RAM
 ## 參考
 
 - 同一塊板子／面板的原廠韌體逆向：[bearice/eink-n51802](https://github.com/bearice/eink-n51802)
+- 同型號價籤的第三方韌體：[uarix/nRF51-EPD](https://github.com/uarix/nRF51-EPD)、[pengwon/epd42](https://github.com/pengwon/epd42)、[tsl0922/EPD-nRF5](https://github.com/tsl0922/EPD-nRF5)（GPL-3.0）
 - UC8276C 控制器整理：[tuhde/Periph wiki](https://github-wiki-see.page/m/tuhde/Periph/wiki/UC8276C)
 - nRF51802 Product Specification v1.2（腳位、QFN 封裝）
