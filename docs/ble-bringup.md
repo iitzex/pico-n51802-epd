@@ -98,9 +98,115 @@ macOS has no BLE CLI. Use a local venv:
 
 ```sh
 python3 -m venv tools/.venv
-tools/.venv/bin/pip install bleak
+tools/.venv/bin/pip install bleak pillow
 ```
 
 `bleak` scans report `N51802-EPD`; connecting works without pairing. Note that
 the GAP "Device Name" characteristic is not enabled in `ble_probe`, so read it
 from the advertising data, not from `0x2A00`.
+
+macOS caches a peripheral's GATT database under its identity address and does
+not refresh it when the firmware changes. `epd_ble` therefore advertises with
+a fixed random static address (`C0:FF:EE:00:00:02`, set with
+`sd_ble_gap_address_set`), so a reflashed tag looks like a new peripheral.
+If services still show up empty, change the lowest address byte.
+
+## Time base: RTC1, not a TIMER
+
+The nRF51x22 product specification limits **TIMER1 and TIMER2 to 8/16-bit**;
+only TIMER0 is 32-bit, and S130 owns TIMER0. A 16-bit 1 MHz timer wraps every
+65.5 ms, which silently broke `epd_now()`:
+
+- `epd_wait_refresh()` returned after 39 ms instead of 15.4 s,
+- the firmware-reported refresh duration was 26 ms instead of 18.6 s,
+- the timeout comparisons could never become true.
+
+`firmware/drivers/epd_uc8176.h` now uses **RTC1** (24-bit, 32768 Hz, wraps
+every ~512 s). S130 uses RTC0/TIMER0, so RTC1 is free (the SDK's `app_timer`
+uses it too). `epd_timer_init()` starts the LFCLK, which also makes the
+bare-metal apps work; when the SD is enabled it restarts LFCLK with the
+configured SYNTH source and the counter pauses for a moment at boot only.
+`epd_delay_us()` converts to RTC ticks and masks the 24-bit delta, so a wrap
+mid-delay cannot shorten it. Resolution is 30.5 µs.
+
+## `epd_ble`: GATT and protocol
+
+Built with `./scripts/build.sh epd_ble` (SD=1 is added automatically for
+`ble_*`). Same UUIDs as uarix/nRF51-EPD so existing host tools can find it:
+
+| item | UUID |
+|---|---|
+| service | `62750001-d828-918d-fb46-b6c11c675aec` |
+| characteristic | `62750002-d828-918d-fb46-b6c11c675aec` (write, write-without-response, notify) |
+| CCCD | `0x2902` on the characteristic |
+
+Host writes, first byte is the opcode:
+
+| op | payload | meaning |
+|---|---|---|
+| `0x01` | — | STATUS |
+| `0x02` | plane, len_lo, len_hi | BEGIN a plane (0 = black, 1 = red, 15000 B) |
+| `0x03` | 1–19 bytes | DATA, streamed straight into panel RAM |
+| `0x04` | — | END, closes the plane |
+| `0x05` | — | REFRESH (0x12 + BUSY wait + power off) |
+| `0x06` | — | SLEEP |
+| `0x07` | — | ABORT (drop frame, power off) |
+
+Notifications are 8 bytes:
+
+| op | fields |
+|---|---|
+| `0x81` | state, last_err, planes_done, plane, rx_lo, rx_hi, panel_on |
+| `0x82` | plane, rc |
+| `0x84` | plane, rc, rx_lo, rx_hi |
+| `0x85` | rc, fallback, duration_lo, duration_hi |
+| `0x86` / `0x87` | rc |
+
+S130 v2.0.1 is BLE 4.1 and has no ATT MTU exchange, so the MTU is fixed at 23
+and a write carries at most 20 bytes: 19 plane bytes per packet, 1579 packets
+for the 30000-byte frame. DATA uses write requests (with response) as
+backpressure; the panel RAM write itself is fast, the radio is the bottleneck.
+
+Long operations (panel wake ~1.3 s, refresh ~16 s, sleep) are queued by the
+BLE callback and run in the main loop; the callback only copies DATA and
+queues notifications. `epd_ble_diag[16]` layout:
+
+| index | meaning |
+|---|---|
+| 0 | magic `0x45504442` (`EPDB`) |
+| 1 | state: 1 = SD enabled, 2 = advertising, 3 = connected |
+| 2 / 3 / 4 | `sd_ble_enable()` rc, requested RAM base, linker RAM base |
+| 5 | advertising start error |
+| 6 / 7 / 8 | connect counter, disconnect counter, last disconnect reason |
+| 9 / 10 / 11 | conn interval min, conn interval max (1.25 ms units), supervision timeout (10 ms units) |
+| 12 | bytes received in the current/last plane |
+| 13 | last opcode written by the host |
+| 14 | last notification error |
+| 15 | last refresh duration in ms |
+
+## Host tool: `tools/epd_send.py`
+
+```sh
+python3 -m venv tools/.venv
+tools/.venv/bin/pip install bleak pillow
+
+tools/.venv/bin/python tools/epd_send.py --test      # generated test pattern
+tools/.venv/bin/python tools/epd_send.py poster.png  # any image
+tools/.venv/bin/python tools/epd_send.py --dry-run photo.jpg   # no refresh
+```
+
+The image is EXIF-corrected, cropped/fitted to 400×300, rotated 180° (the
+panel is mounted upside down relative to its RAM addressing), classified into
+black/red/white (ordered dithering for greys) and streamed as the two planes.
+It times out on missing notifications and aborts the frame on a rejected
+plane, so a broken link does not leave the panel half-loaded.
+
+Measured on macOS (30 ms connection interval):
+
+| step | result |
+|---|---|
+| STATUS | state 3, err 0 |
+| planes | 15000 B each, END rc 0 |
+| transfer | 99.9 s, ~300 B/s, no disconnect |
+| REFRESH | 16126 ms firmware, 16169 ms host wall time, fallback 0 |
+| SLEEP | rc 0, panel in deep sleep |

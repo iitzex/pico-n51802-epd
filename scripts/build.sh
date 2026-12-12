@@ -4,9 +4,9 @@
 # Usage: ./scripts/build.sh [app]        (default: epd_fill_cycle)
 #        ./scripts/build.sh --list
 #
-# Apps whose name starts with "ble_" are linked against the S130 SoftDevice
-# (SD=1) and use firmware/config/nrf51802_s130.ld; everything else builds
-# bare-metal.
+# Apps named ble_* (probes) or *_ble (BLE features) are linked against the
+# S130 SoftDevice (SD=1) and use firmware/config/nrf51802_s130.ld; everything
+# else builds bare-metal.
 set -e
 cd "$(dirname "$0")/.."
 
@@ -19,7 +19,7 @@ APP=${1:-epd_fill_cycle}
 
 SD=0
 case "$APP" in
-    ble_*) SD=1 ;;
+    ble_*|*_ble) SD=1 ;;
 esac
 
 make -C firmware APP="$APP" SD="$SD" clean >/dev/null

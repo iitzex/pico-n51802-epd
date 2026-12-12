@@ -34,28 +34,58 @@
 
 #define EPD_B(x) (1UL << (x))
 
+/* Time base: RTC1.
+ *
+ * TIMER0 is owned by the SoftDevice once it is enabled, and on the
+ * nRF51x22 (this chip) TIMER1/TIMER2 are only 8/16-bit, so they cannot
+ * measure the 15-20 s refresh waveform. RTC1 is a free 24-bit counter at
+ * 32768 Hz (wraps every ~512 s) that S130 does not use, so use it for both
+ * the microsecond delays and the refresh timing.
+ *
+ * epd_timer_init() starts the LFCLK (RC oscillator; this board has no
+ * 32.768 kHz crystal) so the bare-metal apps work too. When the SoftDevice
+ * is enabled it restarts LFCLK with the configured source, which pauses the
+ * counter for a moment at boot only.
+ */
+#define EPD_RTC NRF_RTC1
+
 static inline void epd_timer_init(void)
 {
-    NRF_TIMER0->TASKS_STOP  = 1;
-    NRF_TIMER0->TASKS_CLEAR = 1;
-    NRF_TIMER0->MODE        = TIMER_MODE_MODE_Timer;
-    NRF_TIMER0->BITMODE     = TIMER_BITMODE_BITMODE_32Bit;
-    NRF_TIMER0->PRESCALER   = 4;      /* 16 MHz / 2^4 = 1 MHz */
-    NRF_TIMER0->TASKS_START = 1;
+    NRF_CLOCK->EVENTS_LFCLKSTARTED = 0;
+    NRF_CLOCK->TASKS_LFCLKSTART    = 1;
+    while (NRF_CLOCK->EVENTS_LFCLKSTARTED == 0)
+    {
+        /* wait for the 32.768 kHz clock */
+    }
+
+    EPD_RTC->TASKS_STOP  = 1;
+    EPD_RTC->TASKS_CLEAR = 1;
+    EPD_RTC->PRESCALER   = 0;        /* 32768 Hz */
+    EPD_RTC->TASKS_START = 1;
 }
 
-/* nRF51 TIMER has no readable COUNTER register; capture into CC[1] instead. */
+static inline uint32_t epd_ticks(void)
+{
+    return EPD_RTC->COUNTER;         /* 24 bit, 1 tick = 30.5 us */
+}
+
+/* Microseconds since boot, truncated to the 30.5 us RTC resolution.
+ * 1 tick = 1/32768 s = 30.5176 us; 61/2 = 30.5 keeps the multiply in 32 bits
+ * (COUNTER * 61 stays below 2^31 over the full 24-bit range). */
 static inline uint32_t epd_now(void)
 {
-    NRF_TIMER0->TASKS_CAPTURE[1] = 1;
-    return NRF_TIMER0->CC[1];
+    return (epd_ticks() * 61UL) / 2UL;
 }
 
 static inline void epd_delay_us(uint32_t us)
 {
-    uint32_t t0 = epd_now();
+    uint32_t t0 = epd_ticks();
+    uint32_t ticks = (uint32_t)(((uint64_t)us * 32768ULL + 999999ULL) / 1000000ULL);
 
-    while ((epd_now() - t0) < us)
+    /* Mask to 24 bits so a counter wrap in the middle of a delay does not
+     * end it early (the longest delay here is ~20 s, far below the 512 s
+     * wrap period). */
+    while (((epd_ticks() - t0) & 0xFFFFFFUL) < ticks)
     {
         /* busy wait */
     }
@@ -63,10 +93,7 @@ static inline void epd_delay_us(uint32_t us)
 
 static inline void epd_delay_ms(uint32_t ms)
 {
-    while (ms--)
-    {
-        epd_delay_us(1000);
-    }
+    epd_delay_us(ms * 1000UL);
 }
 
 static inline uint32_t epd_pin_level(uint32_t pin)

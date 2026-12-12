@@ -13,7 +13,8 @@ nRF51802（ARM Cortex-M0，256 KB Flash / 16 KB RAM，QFN48）電子紙標籤的
 | EPD 通訊 | 可用（SPI、0x71 狀態、`0x71` 輪詢 BUSY 皆確認） |
 | EPD 全屏刷新 | 可用：黑 → 紅 → 白，每屏約 17.8 s（波形實測 15.4 s） |
 | EPD 圖形 | 可用：黑圓／紅方／三色條紋位置與顏色正確（含 180° 座標修正） |
-| BLE | 可用：S130 v2.0.1 已在本板跑起來，`N51802-EPD` 可掃描、可連線（`ble_probe`） |
+| BLE | 可用：S130 v2.0.1，`epd_ble` 自訂 GATT 服務可傳 400×300 三色圖 |
+| BLE 傳圖 | 可用：`tools/epd_send.py` 串流兩個平面並刷新，實測 30000 B / 99.9 s |
 
 ## 目錄
 
@@ -22,6 +23,7 @@ firmware/                  nRF51802 目標板韌體（我們的程式碼）
 ├── Makefile               make APP=<name>；輸出 _build/nrf51802.hex
 ├── apps/
 │   ├── ble_probe.c        S130 起機／廣播／連線診斷（BLE 傳圖的風險驗證）
+│   ├── epd_ble.c          BLE 傳圖：自訂 GATT 服務 + 逐包寫入面板 RAM
 │   ├── epd_fill_cycle.c   全屏三連刷：黑 → 10 s → 紅 → 10 s → 白
 │   ├── epd_pattern.c      測試圖形：左上黑圓、中央紅方、右下三色條紋
 │   ├── epd_busy_probe.c   量 0x71／BUSY 在刷新期間的變化（輪詢機制的依據）
@@ -30,6 +32,9 @@ firmware/                  nRF51802 目標板韌體（我們的程式碼）
 ├── drivers/
 │   └── epd_uc8176.h       EPD 硬體層：腳位、SPI、reset、刷新等待、deep sleep
 └── config/sdk_config.h
+
+tools/
+└── epd_send.py            主機端：PNG/JPEG → 黑/紅平面 → BLE 串流（bleak + Pillow）
 
 probe/                     Pico debugprobe 的預編譯 UF2 與重建說明
 ├── debugprobe_on_pico.uf2 SWD 走 GPIO12/GPIO13 的版本
@@ -136,10 +141,36 @@ Info : nRF51802-xxxx(build code: xx) 256kB Flash, 16kB RAM
 
 | 欄位 | 值 |
 |---|---|
-| 每屏耗時 | 17756 / 17756 / 17760 ms |
-| 總耗時 | 73294 ms（= 3×17.8 + 2×10 s） |
-| 波形時間（`0x12` → BUSY 放開） | 15393 ms／屏 |
+| 每屏耗時 | 18348 / 18348 / 18352 ms |
+| 總耗時 | 75037 ms（= 3×18.3 + 2×10 s） |
+| 波形時間（`0x12` → BUSY 放開） | 15976 ms（不同次量測在 15.4–16.0 s 之間） |
 | 黑平面 / 紅平面 | 各 15000 bytes |
+
+## BLE 傳圖
+
+```sh
+python3 -m venv tools/.venv
+tools/.venv/bin/pip install bleak pillow
+
+./scripts/build.sh epd_ble     # ble_* 會自動帶 SD=1
+./scripts/flash.sh
+
+tools/.venv/bin/python tools/epd_send.py --test      # 內建三色測試圖
+tools/.venv/bin/python tools/epd_send.py photo.jpg   # 任意圖片（裁切、旋轉、抖動）
+```
+
+韌體不存 framebuffer：每個 `0x03 DATA` 直接寫進 UC8176 的平面 RAM，所以
+主機端要先做 180° 旋轉與三色編碼。實測（macOS、30 ms 連線間隔、
+ATT MTU 23、每包 19 bytes）：
+
+| 項目 | 值 |
+|---|---|
+| 傳輸 | 30000 B，1579 包，99.9 s（約 300 B/s） |
+| 刷新 | 韌體計時 16126 ms（BUSY 輪詢），主機實測 16169 ms |
+| 斷線 / 錯誤 | 0（`epd_ble_fault` 全 0） |
+
+GATT 服務、封包格式與診斷欄位見
+[`docs/ble-bringup.md`](docs/ble-bringup.md)。
 
 ## 注意事項
 
@@ -158,7 +189,7 @@ Info : nRF51802-xxxx(build code: xx) 256kB Flash, 16kB RAM
 | 文件 | 內容 |
 |---|---|
 | [`docs/epd-uc8176.md`](docs/epd-uc8176.md) | EPD 接線、已驗證指令序列、時序、平面編碼、除錯紀錄 |
-| [`docs/ble-bringup.md`](docs/ble-bringup.md) | S130 起機流程、MBR/CLENR0 開機陷阱、`ble_probe` 診斷欄位 |
+| [`docs/ble-bringup.md`](docs/ble-bringup.md) | S130 起機流程、MBR/CLENR0 開機陷阱、`epd_ble` GATT/協定、主機工具 |
 | [`docs/epd-reference-notes.md`](docs/epd-reference-notes.md) | 同一塊板的第三方韌體架構對照（BLE 協定、無 framebuffer 串流） |
 | [`docs/pinout.md`](docs/pinout.md) | QFN48/QFN32 腳位、SWD 接線、已確認的 GPIO |
 | [`docs/dependencies.md`](docs/dependencies.md) | 工具鏈與 SDK 安裝，讓 repo 不含第三方檔案 |

@@ -134,6 +134,11 @@ static int color_at(int x, int y)
 
 每屏剩下的固定成本：reset ~0.18 s、PON 1 s、送 30000 bytes ~0.4 s、收尾（`0x50`/`0x02`/`0x07`）~0.7 s。
 
+換成 RTC1 計時基準後重測（同一個 `epd_fill_cycle`）：每屏 18348 / 18348 /
+18352 ms，總 75037 ms，波形 15976 ms，退回 0 次。差異來自面板波形本身在
+15.4–16.0 s 之間變動，不是計時誤差；`epd_now()` 的計時基準與選擇原因見
+[`docs/ble-bringup.md`](ble-bringup.md#time-base-rtc1-not-a-timer)。
+
 `epd_pattern` 的圖形（已被使用者目視確認）：
 
 | 圖形 | 範圍 |
