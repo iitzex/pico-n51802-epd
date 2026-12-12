@@ -15,3 +15,6 @@ probe/*.uf2
 __pycache__/
 *.pyc
 tools/.venv/
+
+# generated Spotify previews (album art, not source)
+examples/spotify_epd/spotify_preview*.png

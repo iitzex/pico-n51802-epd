@@ -1,0 +1,6 @@
+# host-side dependencies for examples/spotify_epd
+# install into the project venv:
+#   python3 -m venv tools/.venv
+#   tools/.venv/bin/pip install -r examples/spotify_epd/requirements.txt
+bleak>=0.22
+pillow>=10

@@ -36,6 +36,9 @@ firmware/                  nRF51802 目標板韌體（我們的程式碼）
 tools/
 └── epd_send.py            主機端：PNG/JPEG → 黑/紅平面 → BLE 串流（bleak + Pillow）
 
+examples/
+└── spotify_epd/           macOS Spotify 現正播放 → 封面 + 歌名/歌手（BLE 傳圖）
+
 probe/                     Pico debugprobe 的預編譯 UF2 與重建說明
 ├── debugprobe_on_pico.uf2 SWD 走 GPIO12/GPIO13 的版本
 └── README.md
@@ -171,6 +174,20 @@ ATT MTU 23、每包 19 bytes）：
 
 GATT 服務、封包格式與診斷欄位見
 [`docs/ble-bringup.md`](docs/ble-bringup.md)。
+
+### 範例：Spotify 現正播放
+
+`examples/spotify_epd/` 在主機端用 `osascript` 讀 macOS Spotify、下載專輯封面，
+合成 400×300 三色圖（封面 160×160 貼右上、封面下方先曲名再歌手名），再沿用
+`tools/epd_send.py` 的編碼與 BLE 協定送到已燒 `epd_ble` 的標籤：
+
+```sh
+tools/.venv/bin/python examples/spotify_epd/spotify_epd.py --render-only  # 先看預覽
+tools/.venv/bin/python examples/spotify_epd/spotify_epd.py                # 傳一張
+tools/.venv/bin/python examples/spotify_epd/spotify_epd.py --watch        # 換歌自動更新
+```
+
+說明與版面常數見 [`examples/spotify_epd/README.md`](examples/spotify_epd/README.md)。
 
 ## 注意事項
 
